@@ -19,8 +19,7 @@
  * 所以封面画面就是 demo.html 的首屏——首屏是空白或营销大标题，封面就是那样。
  * 跑完**务必打开 cover.webp 看一眼**（脚本会把路径打印出来）。
  *
- * 依赖：Playwright + Chromium。缺了脚本会自己装（playwright 装进被 gitignore 的 node_modules，
- * 不改 package.json）；也可以用环境变量 CHROMIUM_PATH 指向本机已有的 Chrome/Chromium 可执行文件。
+ * 依赖：Playwright + Chromium。缺了脚本会按 pnpm 锁文件安装；也可用 CHROMIUM_PATH 指向现有浏览器。
  * 转码走浏览器自带的 canvas，不需要 cwebp / sharp。
  */
 import { execFileSync } from "node:child_process";
@@ -47,29 +46,16 @@ function run(command, args) {
 	execFileSync(command, args, { cwd: ROOT, stdio: "inherit" });
 }
 
-/** 取 playwright；没有就自己装一份（--no-save：不碰 package.json，node_modules 已被 gitignore）。 */
+/** 只使用仓库冻结的 Playwright 版本。Windows 上 pnpm 可能仅提供 .cmd 入口。 */
+function runPnpm(args) {
+	execFileSync("pnpm", args, { cwd: ROOT, stdio: "inherit", shell: process.platform === "win32" });
+}
+
 async function loadPlaywright() {
-	const attempt = async () => {
-		for (const name of ["playwright", "playwright-core"]) {
-			try {
-				return await import(name);
-			} catch {
-				// 换下一个名字
-			}
-		}
-		return null;
-	};
-	let playwright = await attempt();
-	if (playwright) return playwright;
-	console.log("未找到 playwright，正在安装（只装进本地 node_modules，不改 package.json）…");
-	try {
-		run("npm", ["i", "--no-save", "--no-package-lock", "playwright"]);
-	} catch {
-		die("自动安装 playwright 失败。请手动执行：npm i --no-save --no-package-lock playwright");
+	if (!existsSync(join(ROOT, "node_modules", "playwright"))) {
+		runPnpm(["install", "--frozen-lockfile"]);
 	}
-	playwright = await attempt();
-	if (!playwright) die("playwright 已安装但仍无法导入，请检查 node_modules。");
-	return playwright;
+	return import("playwright");
 }
 
 /** 启动浏览器：CHROMIUM_PATH → Playwright 自带 → 系统 Chrome → 现场下载 Chromium，依次尝试。 */
@@ -87,7 +73,7 @@ async function launchBrowser(chromium) {
 	}
 	console.log("未找到可用浏览器，正在下载 Chromium…");
 	try {
-		run("npx", ["playwright", "install", "chromium"]);
+		runPnpm(["exec", "playwright", "install", "chromium"]);
 	} catch {
 		die("下载 Chromium 失败。可设置 CHROMIUM_PATH 指向本机的 Chrome/Chromium 可执行文件后重试。");
 	}

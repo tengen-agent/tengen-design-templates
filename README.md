@@ -40,6 +40,11 @@ fetched on demand when the user picks that entry. `assets` only labels **roles**
 
 ## Working in this repository
 
+Use Node.js 24.24.0 and pnpm 12.29.0. Run `pnpm install --frozen-lockfile`,
+then `pnpm run test`, `pnpm run build` and `pnpm run check` from the root.
+The Liquid Glass integration uses Vite+; its local `dist/` and `node_modules/`
+are excluded from the resource catalog.
+
 **Read [`AGENTS.md`](./AGENTS.md) first — it is the authoring manual (written in
 Chinese), and every rule in it maps to a hard check in `scripts/build-catalog.mjs`.**
 

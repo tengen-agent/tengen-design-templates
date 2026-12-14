@@ -80,6 +80,23 @@ test("LF and CRLF checkouts produce identical catalogs and UTF-8 byte counts", t
 	}
 });
 
+test("installing and building an integration cannot publish dependencies or build output", t => {
+	const f = fixture(t);
+	f.write("\n");
+	const dir = join(f.entry, "integration");
+	mkdirSync(dir);
+	writeFileSync(join(dir, "package.json"), "{}");
+	f.run();
+	const expected = f.catalogText();
+	assert.ok(JSON.parse(expected).templates[0].resources.some(r => r.path === "integration/package.json"));
+	for (const local of ["node_modules", "dist"]) {
+		mkdirSync(join(dir, local));
+		writeFileSync(join(dir, local, "bundle.js"), "local");
+	}
+	f.run();
+	assert.equal(f.catalogText(), expected);
+});
+
 test("inline boundary is stable while binary downloads retain their original byte counts", t => {
 	const f = fixture(t);
 	// ASCII at the 256KB byte cap is past the client JS-string cap, so the inline

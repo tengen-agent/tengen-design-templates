@@ -131,6 +131,8 @@ function listResourceFiles(slug, subDir = "") {
 	const out = [];
 	for (const entry of readdirSync(dir, { withFileTypes: true })) {
 		if (entry.name.startsWith(".")) continue;
+		// 可运行示例目录中的安装和构建产物不是可分发的设计资源。
+		if (subDir === "integration" && (entry.name === "node_modules" || entry.name === "dist")) continue;
 		const rel = subDir ? `${subDir}/${entry.name}` : entry.name;
 		if (entry.isDirectory()) {
 			out.push(...listResourceFiles(slug, rel));

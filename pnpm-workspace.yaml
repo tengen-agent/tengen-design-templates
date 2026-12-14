@@ -1,0 +1,5 @@
+packages:
+  - templates/ios-liquid-glass/integration
+
+nodeLinker: isolated
+strictDepBuilds: true

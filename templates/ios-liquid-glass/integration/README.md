@@ -6,15 +6,15 @@ This folder is the runnable Liquid Glass screen. It imports the published React 
 
 ## Setup
 
-From this directory:
+Use Node.js 24.24.0 and pnpm 12.29.0. From this directory:
 
 ```bash
-npm install
-npm run typecheck
-npm run dev
+pnpm install
+pnpm run typecheck
+pnpm run dev
 ```
 
-`npm run dev` serves `http://127.0.0.1:5173`. `npm run build` writes `dist/` for a production check. Peers are React 18 or newer; this example installs React 19. The library pin is `glisse@0.6.0`.
+`pnpm run dev` serves `http://127.0.0.1:5173`. `pnpm run build` uses Vite+ to write `dist/` for a production check. Peers are React 18 or newer; this example installs React 19.3.1. The library pin is `glisse@0.6.0`.
 
 The window shows one phone column. Today is the list, Job is that job, and Library is every public component. A wide window does not add a second column.
 

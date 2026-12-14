@@ -1,0 +1,14 @@
+{
+  "name": "tengen-design-templates",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "engines": { "node": "24.24.0" },
+  "scripts": {
+    "test": "node --test scripts/build-catalog.test.mjs scripts/cover-meta.test.mjs",
+    "check": "pnpm --filter cove-glisse-example run typecheck && node scripts/build-catalog.mjs --check",
+    "build": "pnpm --filter cove-glisse-example run build"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

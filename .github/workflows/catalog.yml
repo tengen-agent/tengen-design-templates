@@ -10,12 +10,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: "22"
-      - run: node --test scripts/build-catalog.test.mjs scripts/cover-meta.test.mjs
-      # 条目目录是事实源，清单是生成物：这里只校验同步，不在 CI 里回写。
-      - run: node scripts/build-catalog.mjs --check
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run test
+      - run: pnpm run build
+      # 构建后再次核对资源清单，确保没有把本机依赖和输出当作模板内容。
+      - run: pnpm run check
 
   purge:
     # 客户端已经改成首选 raw（5 分钟新鲜），所以这一步不再是更新能否生效的关键路径。
